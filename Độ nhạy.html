@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADR × iOS VIP</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:#fff;
+  background:
+    radial-gradient(circle at 20% 10%,#7d0000 0,#300000 35%,#090000 75%);
+  min-height:100vh;
+}
+.container{
+  width:min(760px,94%);
+  margin:25px auto 50px;
+}
+.card{
+  background:rgba(25,0,0,.88);
+  border:1px solid #ff3030;
+  border-radius:24px;
+  padding:24px;
+  margin-bottom:18px;
+  box-shadow:0 0 25px rgba(255,0,0,.18);
+}
+.title{text-align:center}
+.title h1{
+  margin:0;
+  font-size:32px;
+}
+.sub{color:#ffb0b0;margin-top:10px}
+h2{margin-top:0}
+input{
+  width:100%;
+  padding:17px;
+  border-radius:15px;
+  border:1px solid #7d3030;
+  background:#170000;
+  color:white;
+  font-size:16px;
+  outline:none;
+  margin:8px 0;
+}
+button{
+  width:100%;
+  border:0;
+  border-radius:15px;
+  padding:17px;
+  margin-top:8px;
+  color:white;
+  font-size:17px;
+  font-weight:bold;
+  background:linear-gradient(90deg,#ff0505,#ff4b4b);
+  cursor:pointer;
+}
+button:active{transform:scale(.98)}
+.status{
+  text-align:center;
+  margin-top:14px;
+  font-weight:bold;
+}
+.ok{color:#55ff65}
+.err{color:#ff6969}
+
+.timer{
+  text-align:center;
+  margin-top:15px;
+  padding:20px;
+  border:1px solid #6d2929;
+  border-radius:18px;
+}
+.timer small{color:#aaa}
+#countdown{
+  color:#ff4141;
+  font-size:36px;
+  font-weight:bold;
+  margin-top:7px;
+}
+.row{
+  display:flex;
+  justify-content:space-between;
+  padding:14px 0;
+  border-bottom:1px solid #3a1717;
+}
+.row:last-child{border-bottom:0}
+.value{color:#ff5050;font-weight:bold}
+.hidden{display:none}
+
+.feature{
+  padding:16px;
+  border:1px solid #552020;
+  border-radius:15px;
+  margin-top:10px;
+  cursor:pointer;
+  background:#180303;
+  display:flex;
+  justify-content:space-between;
+}
+.feature.active{
+  border-color:#ff3333;
+  background:#300606;
+}
+.note{
+  text-align:center;
+  color:#999;
+  font-size:13px;
+  margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- TIÊU ĐỀ -->
+  <div class="card title">
+    <h1>👑 ADR × iOS VIP</h1>
+    <div class="sub">HIGH SENSITIVITY PRESET</div>
+    <div id="deviceTop" style="margin-top:12px">
+      📱 Chưa nhập tên máy
+    </div>
+  </div>
+
+
+  <!-- KEY RIÊNG -->
+  <div class="card">
+    <h2>🔑 KEY VIP</h2>
+
+    <div style="
+      text-align:center;
+      padding:18px;
+      border:1px dashed #ff5555;
+      border-radius:16px;
+      color:#ff7777;
+      font-size:20px;
+      font-weight:bold;
+    ">
+      DN-VIP-2408-A1B2
+    </div>
+
+    <input
+      id="keyInput"
+      type="text"
+      placeholder="Nhập KEY VIP..."
+    >
+
+    <button onclick="checkKey()">🔓 MỞ KHÓA</button>
+
+    <div id="keyStatus" class="status"></div>
+
+    <!-- THỜI GIAN NẰM DƯỚI KEY -->
+    <div id="timerBox" class="timer hidden">
+      <small>⌛ THỜI GIAN SỬ DỤNG CÒN LẠI</small>
+      <div id="countdown">24:00:00</div>
+    </div>
+
+    <button id="resetKey"
+            class="hidden"
+            onclick="resetKey()">
+      ♻️ TẠO LẠI KEY / RESET 24H
+    </button>
+
+    <div id="contact" class="note hidden">
+      HT KEY: liên hệ TikTok <b>@thc5041</b> — 20K
+    </div>
+  </div>
+
+
+  <!-- NHẬP MÁY -->
+  <div class="card">
+    <h2>📱 NHẬP TÊN MÁY</h2>
+
+    <input
+      id="deviceInput"
+      placeholder="VD: Redmi 15 / POCO 15 / iPhone 14..."
+    >
+
+    <button onclick="createSensitivity()">
+      🎯 TẠO ĐỘ NHẠY
+    </button>
+  </div>
+
+
+  <!-- ĐỘ NHẠY -->
+  <div class="card">
+    <h2>🎯 ĐỘ NHẠY</h2>
+
+    <div id="sensitivityStatus" class="status">
+      Chưa tạo
+    </div>
+
+    <div id="sensResult" class="hidden">
+
+      <div class="row">
+        <span>Tên máy</span>
+        <span class="value" id="outDevice"></span>
+      </div>
+
+      <div class="row">
+        <span>Độ nhạy tổng</span>
+        <span class="value" id="general"></span>
+      </div>
+
+      <div class="row">
+        <span>Red Dot</span>
+        <span class="value" id="redDot"></span>
+      </div>
+
+      <div class="row">
+        <span>2X Scope</span>
+        <span class="value" id="scope2"></span>
+      </div>
+
+      <div class="row">
+        <span>4X Scope</span>
+        <span class="value" id="scope4"></span>
+      </div>
+
+      <div class="row">
+        <span>AWM / Sniper</span>
+        <span class="value" id="awm"></span>
+      </div>
+
+      <div class="row">
+        <span>Free Look</span>
+        <span class="value" id="freeLook"></span>
+      </div>
+
+      <button onclick="resetSensitivity()">
+        🔄 RESET ĐỘ NHẠY
+      </button>
+    </div>
+  </div>
+
+
+  <!-- CẤU HÌNH -->
+  <div class="card">
+    <h2>⚙️ CẤU HÌNH</h2>
+
+    <div class="row" id="dpiRow">
+      <span>📐 DPI</span>
+      <span class="value" id="dpi">---</span>
+    </div>
+
+    <div class="row">
+      <span>⭕ Nút bắn</span>
+      <span class="value" id="fire">---</span>
+    </div>
+
+    <div class="row">
+      <span>🎯 Phạm vi độ nhạy</span>
+      <span class="value">0 – 200</span>
+    </div>
+  </div>
+
+
+  <!-- CHỨC NĂNG -->
+  <div class="card">
+    <h2>🔥 CHỨC NĂNG</h2>
+
+    <div class="feature" onclick="toggleFeature(this)">
+      <span>🔴 FIX LỐ</span>
+      <span>⚫ TẮT</span>
+    </div>
+
+    <div class="feature" onclick="toggleFeature(this)">
+      <span>🎯 NHẸ TÂM</span>
+      <span>⚫ TẮT</span>
+    </div>
+
+    <div class="feature" onclick="toggleFeature(this)">
+      <span>📳 FIX RUNG</span>
+      <span>⚫ TẮT</span>
+    </div>
+
+    <div class="feature" onclick="toggleFeature(this)">
+      <span>🏹 LUYỆN KÉO TÂM</span>
+      <span>⚫ TẮT</span>
+    </div>
+
+    <div class="note">
+      Các chức năng trên chỉ là tùy chọn/preset hiển thị,
+      không tự can thiệp hoặc chỉnh sửa game.
+    </div>
+  </div>
+
+</div>
+
+
+<script>
+const VIP_KEY = "DN-VIP-2408-A1B2";
+const KEY_DURATION = 24 * 60 * 60 * 1000;
+
+let timerInterval = null;
+
+
+/* =========================
+   KEY VIP
+========================= */
+
+function checkKey(){
+
+  const input =
+    document.getElementById("keyInput")
+      .value.trim();
+
+  const status =
+    document.getElementById("keyStatus");
+
+  if(input !== VIP_KEY){
+    status.className = "status err";
+    status.textContent = "❌ KEY VIP không hợp lệ";
+    return;
+  }
+
+  let saved =
+    localStorage.getItem("adrVipStart");
+
+  if(!saved){
+    saved = Date.now();
+    localStorage.setItem("adrVipStart", saved);
+  }
+
+  status.className = "status ok";
+  status.textContent = "✅ KEY VIP hợp lệ";
+
+  document.getElementById("timerBox")
+    .classList.remove("hidden");
+
+  document.getElementById("resetKey")
+    .classList.remove("hidden");
+
+  document.getElementById("contact")
+    .classList.remove("hidden");
+
+  updateTimer();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimer,1000);
+}
+
+
+function updateTimer(){
+
+  const start =
+    Number(localStorage.getItem("adrVipStart"));
+
+  if(!start) return;
+
+  const end = start + KEY_DURATION;
+  let remain = end - Date.now();
+
+  if(remain <= 0){
+
+    clearInterval(timerInterval);
+
+    document.getElementById("countdown")
+      .textContent = "00:00:00";
+
+    document.getElementById("keyStatus")
+      .className = "status err";
+
+    document.getElementById("keyStatus")
+      .textContent = "⛔ KEY VIP đã hết hạn";
+
+    return;
+  }
+
+  const h =
+    Math.floor(remain / 3600000);
+
+  const m =
+    Math.floor((remain % 3600000) / 60000);
+
+  const s =
+    Math.floor((remain % 60000) / 1000);
+
+  document.getElementById("countdown")
+    .textContent =
+      String(h).padStart(2,"0") + ":" +
+      String(m).padStart(2,"0") + ":" +
+      String(s).padStart(2,"0");
+}
+
+
+function resetKey(){
+
+  localStorage.removeItem("adrVipStart");
+
+  document.getElementById("timerBox")
+    .classList.add("hidden");
+
+  document.getElementById("resetKey")
+    .classList.add("hidden");
+
+  document.getElementById("contact")
+    .classList.add("hidden");
+
+  document.getElementById("keyStatus")
+    .className = "status";
+
+  document.getElementById("keyStatus")
+    .textContent = "Đã reset, nhập KEY để kích hoạt lại.";
+}
+
+
+/* =========================
+   TẠO ĐỘ NHẠY
+========================= */
+
+function createSensitivity(){
+
+  const device =
+    document.getElementById("deviceInput")
+      .value.trim();
+
+  if(!device){
+    document.getElementById("sensitivityStatus")
+      .textContent = "⚠️ Hãy nhập tên máy trước!";
+    return;
+  }
+
+  document.getElementById("deviceTop")
+    .textContent = "📱 " + device;
+
+  document.getElementById("outDevice")
+    .textContent = device;
+
+  /*
+    Tạo preset theo tên thiết bị.
+    Giá trị chỉ nằm trong khoảng 0–200.
+  */
+
+  let seed = 0;
+
+  for(let i=0;i<device.length;i++){
+    seed += device.charCodeAt(i);
+  }
+
+  const general =
+    175 + (seed % 21);
+
+  const redDot =
+    Math.max(0, general - 6);
+
+  const scope2 =
+    Math.max(0, general - 16);
+
+  const scope4 =
+    Math.max(0, general - 26);
+
+  const awm =
+    110 + (seed % 31);
+
+  const freeLook =
+    Math.max(0, general - 5);
+
+
+  document.getElementById("general")
+    .textContent = general + "/200";
+
+  document.getElementById("redDot")
+    .textContent = redDot + "/200";
+
+  document.getElementById("scope2")
+    .textContent = scope2 + "/200";
+
+  document.getElementById("scope4")
+    .textContent = scope4 + "/200";
+
+  document.getElementById("awm")
+    .textContent = awm + "/200";
+
+  document.getElementById("freeLook")
+    .textContent = freeLook + "/200";
+
+
+  /*
+    Android/ADR: có DPI.
+    iPhone/iOS: không hiện DPI.
+  */
+
+  const isIOS =
+    /iphone|ipad|ipod|ios/i.test(device);
+
+  const dpiRow =
+    document.getElementById("dpiRow");
+
+  if(isIOS){
+
+    dpiRow.classList.add("hidden");
+
+  }else{
+
+    dpiRow.classList.remove("hidden");
+
+    const dpi =
+      400 + (seed % 101);
+
+    document.getElementById("dpi")
+      .textContent = dpi;
+  }
+
+
+  const fire =
+    42 + (seed % 11);
+
+  document.getElementById("fire")
+    .textContent = fire + "%";
+
+
+  document.getElementById("sensResult")
+    .classList.remove("hidden");
+
+  document.getElementById("sensitivityStatus")
+    .className = "status ok";
+
+  document.getElementById("sensitivityStatus")
+    .textContent = "✅ Đã tạo preset cho " + device;
+}
+
+
+function resetSensitivity(){
+
+  document.getElementById("sensResult")
+    .classList.add("hidden");
+
+  document.getElementById("sensitivityStatus")
+    .className = "status";
+
+  document.getElementById("sensitivityStatus")
+    .textContent = "Đã reset độ nhạy.";
+
+  document.getElementById("dpi")
+    .textContent = "---";
+
+  document.getElementById("fire")
+    .textContent = "---";
+}
+
+
+/* =========================
+   CHỨC NĂNG BẬT / TẮT
+========================= */
+
+function toggleFeature(el){
+
+  const value = el.children[1];
+
+  const active =
+    el.classList.toggle("active");
+
+  value.textContent =
+    active ? "🟢 BẬT" : "⚫ TẮT";
+}
+
+
+/* =========================
+   TỰ KHÔI PHỤC TIMER
+========================= */
+
+window.addEventListener("load",()=>{
+
+  const saved =
+    localStorage.getItem("adrVipStart");
+
+  if(saved){
+
+    document.getElementById("timerBox")
+      .classList.remove("hidden");
+
+    document.getElementById("resetKey")
+      .classList.remove("hidden");
+
+    document.getElementById("contact")
+      .classList.remove("hidden");
+
+    updateTimer();
+
+    timerInterval =
+      setInterval(updateTimer,1000);
+  }
+
+});
+</script>
+
+</body>
+</html>
